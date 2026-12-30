@@ -1,0 +1,175 @@
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.task-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.task-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.task-id {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.task-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.task-completed .task-details {
+  opacity: 0.55;
+}
+
+.priority-badge {
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.priority-badge.low {
+  background: #12352f;
+  color: #12c6a0;
+}
+
+.priority-badge.medium {
+  background: #3b3020;
+  color: #f5b942;
+}
+
+.priority-badge.high {
+  background: #3b202b;
+  color: #ef5263;
+}
+
+.due-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.due-status {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.due-status.overdue {
+  background: #af2222;
+  color: #e6be0d;
+}
+
+.due-status.today {
+  background: #3b3020;
+  color: #f5b942;
+}
+
+.due-status.upcoming {
+  background: #172e46;
+  color: #60a5fa;
+}
+
+.text {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.completed {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.task-id {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.task-card .delete-button,
+.task-card .move-button,
+.task-card .toggle-button {
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.task-card .delete-button {
+  background: #3b202b;
+  color: #f05b70;
+}
+.task-card .move-button {
+  background: #263244;
+  color: #cbd5e1;
+}
+.task-card .toggle-button {
+  background: #12352f;
+  color: var(--success);
+}
+.task-card .toggle-button.undo {
+  background: #2c2345;
+  color: #a78bfa;
+}
+.edit-task-form .toggle-button {
+  background: var(--accent);
+  color: #fff;
+}
+.edit-task-form .delete-button {
+  background: #293750;
+  color: var(--text-primary);
+}
+
+.task-details {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}

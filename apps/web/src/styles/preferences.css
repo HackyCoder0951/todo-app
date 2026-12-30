@@ -1,0 +1,95 @@
+.preferences-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.preferences-header h2 {
+  margin: 0 0 8px;
+}
+
+.preferences-header p,
+.preference-row p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}
+
+.preferences-section {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+
+.preferences-section h3 {
+  margin: 0 0 8px;
+}
+
+.preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+
+.preference-row label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.preference-row select {
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.preference-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.compact-tasks .task-grid {
+  gap: 10px;
+}
+.compact-tasks .task-card {
+  gap: 9px;
+  padding: 13px;
+}
+
+[data-theme='light'] {
+  --bg-main: #f2f5fa;
+  --bg-card: #fff;
+  --bg-input: #f8fafc;
+  --border: #d5deea;
+  --text-primary: #172033;
+  --text-secondary: #5b687c;
+  color: var(--text-primary);
+  background: var(--bg-main);
+}
+
+[data-theme='light'] .sidebar {
+  background: #e8eef7;
+}
+[data-theme='light'] .nav-item.active,
+[data-theme='light'] .nav-item:hover {
+  background: #d8e4f4;
+}
+[data-theme='light'] .profile-avatar {
+  background: #dceafa;
+}
+
+@media (max-width: 600px) {
+  .preference-row {
+    align-items: flex-start;
+  }
+  .preference-row select {
+    min-width: 110px;
+  }
+}
