@@ -1,13 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class AuthUserDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ type: String, format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ example: 'Ada Lovelace' })
+  @ApiProperty({ type: String, example: 'Ada Lovelace' })
   name!: string;
 
-  @ApiProperty({ example: 'ada@example.com' })
+  @ApiProperty({ type: String, example: 'ada@example.com' })
   email!: string;
 
   @ApiPropertyOptional({ type: String, format: 'date-time' })
@@ -15,9 +15,9 @@ export class AuthUserDto {
 }
 
 export class AuthResponseDto {
-  @ApiProperty({ type: AuthUserDto })
+  @ApiProperty({ type: () => AuthUserDto })
   user!: AuthUserDto;
 
-  @ApiProperty({ description: 'JWT bearer token for protected endpoints.' })
+  @ApiProperty({ type: String, description: 'JWT bearer token for protected endpoints.' })
   accessToken!: string;
 }

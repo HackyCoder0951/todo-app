@@ -77,5 +77,4 @@ The preferences feature has an independent module and service. Its route remains
 ## Current source notes
 
 - `apps/api/src/app.controller.ts` is an unused health controller duplicate; `AppModule` registers `HealthController` instead.
-- `apps/api/src/app.module.js` and `apps/api/src/main.js` are legacy JavaScript files beside the active TypeScript bootstrap and module. They are excluded from lint and are not used by the Nest TypeScript build.
 - `features/profile/utils/profileValidation.js` exists but the current profile screen is read-only and does not call it.

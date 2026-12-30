@@ -24,7 +24,7 @@
    npm run api:dev
    ```
 
-The web app defaults to `http://localhost:5173`. The API defaults to `http://localhost:3000/api`. Override the frontend API base URL with `VITE_API_URL` when needed; its default is `http://localhost:3000/api`.
+The web app defaults to `http://localhost:5173`. The API defaults to `http://localhost:3000/api`. In Vite development, `/api` is proxied to `http://localhost:3000`; set `API_PROXY_TARGET` to use another local API host. `VITE_API_URL` can override the browser API base URL explicitly. In the Vercel deployment, leave `VITE_API_URL` unset so browser requests use the same-origin `/api` rewrite.
 
 ## Sign in and make an authenticated request
 

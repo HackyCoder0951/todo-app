@@ -9,6 +9,7 @@ import {
   Post,
   Req,
   UseGuards,
+  ValidationPipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -34,7 +35,10 @@ export class TasksController {
   @Post()
   @ApiOperation({ summary: 'Create a task' })
   @ApiCreatedResponse({ description: 'Task created.', type: TaskResponseDto })
-  create(@Req() req: AuthenticatedRequest, @Body() dto: CreateTaskDto) {
+  create(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ValidationPipe({ expectedType: CreateTaskDto })) dto: CreateTaskDto,
+  ) {
     return this.tasks.create(req.user.userId, dto);
   }
 
@@ -62,7 +66,7 @@ export class TasksController {
   update(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateTaskDto,
+    @Body(new ValidationPipe({ expectedType: UpdateTaskDto })) dto: UpdateTaskDto,
   ) {
     return this.tasks.update(req.user.userId, id, dto);
   }

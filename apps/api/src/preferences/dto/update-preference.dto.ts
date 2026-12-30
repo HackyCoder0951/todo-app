@@ -13,15 +13,15 @@ enum Priority {
 }
 
 export class UpdatePreferencesDto {
-  @ApiProperty({ enum: Theme, example: Theme.DARK })
+  @ApiProperty({ type: String, enum: Theme, example: Theme.DARK })
   @IsEnum(Theme)
   theme!: Theme;
 
-  @ApiProperty({ example: false })
+  @ApiProperty({ type: Boolean, example: false })
   @IsBoolean()
   compactTasks!: boolean;
 
-  @ApiProperty({ enum: Priority, example: Priority.MEDIUM })
+  @ApiProperty({ type: String, enum: Priority, example: Priority.MEDIUM })
   @IsEnum(Priority)
   defaultPriority!: Priority;
 }

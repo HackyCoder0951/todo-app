@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Req, UseGuards, ValidationPipe } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedRequest } from '../common/types/authenticated-request';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -26,7 +26,10 @@ export class PreferencesController {
   @Patch()
   @ApiOperation({ summary: 'Update the authenticated user’s preferences' })
   @ApiOkResponse({ description: 'Updated preferences.', type: PreferencesResponseDto })
-  update(@Req() req: AuthenticatedRequest, @Body() dto: UpdatePreferencesDto) {
+  update(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ValidationPipe({ expectedType: UpdatePreferencesDto })) dto: UpdatePreferencesDto,
+  ) {
     return this.preferences.update(req.user.userId, dto);
   }
 }

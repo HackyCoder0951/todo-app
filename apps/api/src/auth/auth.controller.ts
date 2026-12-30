@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -16,7 +16,7 @@ export class AuthController {
     description: 'Account created; returns the user and an access token.',
     type: AuthResponseDto,
   })
-  register(@Body() dto: RegisterDto) {
+  register(@Body(new ValidationPipe({ expectedType: RegisterDto })) dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
@@ -26,7 +26,7 @@ export class AuthController {
     description: 'Credentials accepted; returns the user and an access token.',
     type: AuthResponseDto,
   })
-  login(@Body() dto: LoginDto) {
+  login(@Body(new ValidationPipe({ expectedType: LoginDto })) dto: LoginDto) {
     return this.auth.login(dto);
   }
 }

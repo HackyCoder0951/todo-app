@@ -2,19 +2,19 @@ import { IsEmail, IsString, MinLength, MaxLength, Matches } from 'class-validato
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
-  @ApiProperty({ example: 'Ada Lovelace', minLength: 2, maxLength: 80 })
+  @ApiProperty({ type: String, example: 'Ada Lovelace', minLength: 2, maxLength: 80 })
   @IsString()
   @MinLength(2)
   @MaxLength(80)
   @Matches(/\S/, { message: 'Name cannot be empty or whitespace' })
   name!: string;
 
-  @ApiProperty({ example: 'ada@example.com', maxLength: 254 })
+  @ApiProperty({ type: String, example: 'ada@example.com', maxLength: 254 })
   @IsEmail()
   @MaxLength(254)
   email!: string;
 
-  @ApiProperty({ example: 'correct-horse-12', minLength: 8, maxLength: 72, format: 'password' })
+  @ApiProperty({ type: String, example: 'correct-horse-12', minLength: 8, maxLength: 72, format: 'password' })
   @IsString()
   @MinLength(8)
   @MaxLength(72)

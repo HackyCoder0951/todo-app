@@ -38,6 +38,10 @@ Use the **Authorize** button in Swagger UI with a JWT access token returned by `
 
 See [the documentation index](docs/README.md) for API request flows, local integration steps, frontend and backend architecture, and the feature-by-feature module reference.
 
+## Vercel deployment
+
+The root [`vercel.json`](vercel.json) configures the Vite frontend and NestJS API as Vercel services. It routes `/api/*` to the API service and all other public paths to the frontend. Configure `DATABASE_URL` and `JWT_SECRET` in the Vercel project environment before deploying. Leave `VITE_API_URL` unset in Vercel so the frontend uses the same-origin `/api` route.
+
 ## Workspace commands
 
 ```sh
