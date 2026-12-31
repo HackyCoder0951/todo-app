@@ -1,6 +1,6 @@
 import { Controller, Get, Param, ParseUUIDPipe, Patch, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthenticatedRequest } from '../common/types/authenticated-request';
+import type { AuthenticatedRequest } from '../common/types/authenticated-request';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { NotificationResponseDto } from './dto/notification-response.dto';
 import { NotificationsService } from './notifications.service';

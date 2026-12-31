@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { AuthenticatedRequest } from '../common/types/authenticated-request';
+import type { AuthenticatedRequest } from '../common/types/authenticated-request';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { UserProfileResponseDto } from './dto/user-profile-response.dto';
 import { UserSearchResultDto } from './dto/user-search-result.dto';
