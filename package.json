@@ -12,6 +12,9 @@
     "preview": "npm run preview --workspace @taskflow/web",
     "api:dev": "npm run start:dev --workspace @taskflow/api",
     "api:build": "npm run build --workspace @taskflow/api",
+    "supabase:migrations:sync": "node scripts/sync-supabase-migrations.mjs",
+    "supabase:migrations:list": "npm run supabase:migrations:sync && npx supabase migration list --remote",
+    "supabase:db:push": "npm run supabase:migrations:sync && npx supabase db push --remote",
     "format": "prettier --write \"apps/web/src/**/*.{js,jsx,css}\" \"apps/api/src/**/*.ts\" \"apps/api/test/**/*.ts\" \"docs/**/*.md\" \"eslint.config.js\" \"README.md\"",
     "lint": "eslint ."
   },

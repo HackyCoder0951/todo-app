@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 .vercel
+supabase/.temp/
 dist
 dist-ssr
 coverage
