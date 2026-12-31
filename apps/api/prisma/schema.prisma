@@ -47,11 +47,14 @@ model User {
   name         String
   email        String   @unique
   passwordHash String
+  failedLoginAttempts Int      @default(0)
+  loginLockedUntil    DateTime?
 
   tasks        Task[]
   assignmentsSent     TaskAssignment[] @relation("AssignmentSender")
   assignmentsReceived TaskAssignment[] @relation("AssignmentRecipient")
   notifications       Notification[]
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   

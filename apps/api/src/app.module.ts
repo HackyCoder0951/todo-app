@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
@@ -27,8 +29,26 @@ import { NotificationsModule } from './notifications/notifications.module';
     PreferencesModule,
     AssignmentsModule,
     NotificationsModule,
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: 60_000,
+        limit: 100,
+      },
+      {
+        name: 'auth',
+        ttl: 60_000,
+        limit: 5,
+      },
+    ]),
   ],
   controllers: [HealthController],
-  providers: [HealthService],
+  providers: [
+    HealthService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

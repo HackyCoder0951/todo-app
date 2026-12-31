@@ -1,4 +1,5 @@
 import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -21,6 +22,12 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({
+    auth: {
+      limit: 5,
+      ttl: 60_000,
+    },
+  })
   @ApiOperation({ summary: 'Log in' })
   @ApiCreatedResponse({
     description: 'Credentials accepted; returns the user and an access token.',
