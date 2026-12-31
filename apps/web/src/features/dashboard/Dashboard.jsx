@@ -8,11 +8,17 @@ import TodoForm from '../tasks/components/TodoForm';
 import TodoList from '../tasks/components/TodoList';
 import useTasks from '../tasks/hooks/useTasks';
 import DashboardStats from './components/DashboardStats';
+import Assignments from '../assignments/Assignments';
+import Notifications from '../notifications/Notifications';
+import { useAssignments } from '../assignments/hooks/useAssignments';
+import { useNotifications } from '../notifications/hooks/useNotifications';
 
 function Dashboard() {
   const { user, logout } = useAuth();
   const [activePage, setActivePage] = useState('dashboard');
   const { preferences, updatePreferences, error: preferencesError } = usePreferences();
+  const assignments = useAssignments();
+  const notificationState = useNotifications();
   const {
     tasks,
     loading: tasksLoading,
@@ -30,13 +36,18 @@ function Dashboard() {
     if (activePage === 'completed') return task.completed;
     return true;
   });
+  const unreadNotifications = notificationState.notifications.filter((item) => !item.readAt).length;
 
   return (
     <div
       className={`app-layout ${preferences.compactTasks ? 'compact-tasks' : ''}`}
       data-theme={preferences.theme}
     >
-      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        unreadNotifications={unreadNotifications}
+      />
 
       <main className="main-content">
         <div className="dashboard">
@@ -68,29 +79,44 @@ function Dashboard() {
           {tasksError && <p role="alert">{tasksError}</p>}
           {preferencesError && <p role="alert">{preferencesError}</p>}
 
-          {!tasksLoading && (
-            <>
-              {activePage === 'dashboard' && <DashboardStats tasks={tasks} />}
+          {activePage === 'dashboard' && !tasksLoading && <DashboardStats tasks={tasks} />}
 
-              {activePage === 'profile' ? (
-                <Profile />
-              ) : activePage === 'preferences' ? (
-                <Preferences preferences={preferences} onChange={updatePreferences} />
-              ) : (
-                <>
-                  <TodoForm onAddTask={addTask} defaultPriority={preferences.defaultPriority} />
-                  <TodoList
-                    tasks={visibleTasks}
-                    updateTask={updateTask}
-                    deleteTask={deleteTask}
-                    moveTaskUp={moveTaskUp}
-                    moveTaskDown={moveTaskDown}
-                    toggleTask={toggleTask}
-                  />
-                </>
-              )}
+          {activePage === 'profile' ? (
+            <Profile />
+          ) : activePage === 'preferences' ? (
+            <Preferences preferences={preferences} onChange={updatePreferences} />
+          ) : activePage === 'incoming' || activePage === 'outgoing' ? (
+            <Assignments
+              mode={activePage}
+              incoming={assignments.incoming}
+              outgoing={assignments.outgoing}
+              loading={assignments.loading}
+              error={assignments.error}
+              onCreate={assignments.create}
+              onRespond={assignments.respond}
+              onCancel={assignments.cancel}
+            />
+          ) : activePage === 'notifications' ? (
+            <Notifications
+              notifications={notificationState.notifications}
+              loading={notificationState.loading}
+              error={notificationState.error}
+              onMarkRead={notificationState.markRead}
+              onMarkAllRead={notificationState.markAllRead}
+            />
+          ) : !tasksLoading ? (
+            <>
+              <TodoForm onAddTask={addTask} defaultPriority={preferences.defaultPriority} />
+              <TodoList
+                tasks={visibleTasks}
+                updateTask={updateTask}
+                deleteTask={deleteTask}
+                moveTaskUp={moveTaskUp}
+                moveTaskDown={moveTaskDown}
+                toggleTask={toggleTask}
+              />
             </>
-          )}
+          ) : null}
         </div>
       </main>
     </div>

@@ -143,6 +143,7 @@ function TodoItem({ task, updateTask, deleteTask, moveTaskUp, moveTaskDown, togg
           <div className="task-card-header">
             <div className="task-details">
               <small className="task-id">ID: {task.id.slice(-6)}</small>
+              {task.isAssignedToMe && <small className="task-assigned-label">Assigned to you</small>}
 
               <h3 className="task-title">{task.title}</h3>
 
@@ -169,29 +170,39 @@ function TodoItem({ task, updateTask, deleteTask, moveTaskUp, moveTaskDown, togg
           </div>
 
           <div className="task-actions">
-            <button className="move-button" onClick={handleEdit} type="button">
-              Edit
-            </button>
+            {!task.isAssignedToMe && (
+              <>
+                <button className="move-button" onClick={handleEdit} type="button">
+                  Edit
+                </button>
 
-            <button className="delete-button" onClick={() => deleteTask(task.id)} type="button">
-              Delete
-            </button>
+                <button className="delete-button" onClick={() => deleteTask(task.id)} type="button">
+                  Delete
+                </button>
+              </>
+            )}
 
-            <button
-              className={`toggle-button ${task.completed ? 'undo' : ''}`}
-              onClick={() => toggleTask(task.id)}
-              type="button"
-            >
-              {task.completed ? 'Undo' : 'Complete'}
-            </button>
+            {(!task.isAssignedToMe || !task.completed) && (
+              <button
+                className={`toggle-button ${task.completed ? 'undo' : ''}`}
+                onClick={() => toggleTask(task.id)}
+                type="button"
+              >
+                {task.completed ? 'Undo' : 'Complete'}
+              </button>
+            )}
 
-            <button className="move-button" onClick={() => moveTaskDown(task.id)} type="button">
-              Down
-            </button>
+            {!task.isAssignedToMe && (
+              <>
+                <button className="move-button" onClick={() => moveTaskDown(task.id)} type="button">
+                  Down
+                </button>
 
-            <button className="move-button" onClick={() => moveTaskUp(task.id)} type="button">
-              Up
-            </button>
+                <button className="move-button" onClick={() => moveTaskUp(task.id)} type="button">
+                  Up
+                </button>
+              </>
+            )}
           </div>
         </>
       )}

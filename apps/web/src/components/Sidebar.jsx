@@ -1,9 +1,12 @@
-function Sidebar({ activePage, onNavigate }) {
+function Sidebar({ activePage, onNavigate, unreadNotifications = 0 }) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard' },
-    { id: 'all', label: 'All Tasks' },
+    { id: 'my-tasks', label: 'My Tasks' },
     { id: 'active', label: 'Active Tasks' },
     { id: 'completed', label: 'Completed Tasks' },
+    { id: 'incoming', label: 'Incoming Assignments' },
+    { id: 'outgoing', label: 'Assigned by Me' },
+    { id: 'notifications', label: 'Notifications', badge: unreadNotifications },
   ];
 
   return (
@@ -20,7 +23,8 @@ function Sidebar({ activePage, onNavigate }) {
               className={`nav-item ${activePage === item.id ? 'active' : ''}`}
               onClick={() => onNavigate(item.id)}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
             </button>
           ))}
         </nav>

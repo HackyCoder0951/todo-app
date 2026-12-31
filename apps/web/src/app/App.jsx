@@ -8,6 +8,7 @@ import '../styles/dashboard.css';
 import '../styles/responsive.css';
 import '../styles/sidebar.css';
 import '../styles/tasks.css';
+import '../styles/assignments.css';
 
 function App() {
   const { loading, isAuthenticated } = useAuth();
