@@ -2,6 +2,58 @@
 
 These diagrams show the real call order in TaskFlow. The first follows the user submitting a task through the database write and the UI refresh.
 
+## Two-user assignment lifecycle
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Sender as User A
+  participant Form as AssignmentForm
+  participant Web as assignmentService.js
+  participant Users as UsersController and UsersService
+  participant API as AssignmentsController
+  participant Logic as AssignmentsService
+  participant Tasks as TasksService
+  participant DB as PostgreSQL via Prisma
+  participant Queue as Vercel Queue
+  participant Mail as Private SMTP consumer
+  actor Recipient as User B
+
+  Sender->>Form: Type recipient name or email
+  Form->>Web: searchUsers(query)
+  Web->>Users: GET /api/users/search?q=query with JWT
+  Users->>DB: Find up to 20 other registered users
+  DB-->>Form: Matching users
+  Sender->>Form: Submit task details and acceptance choice
+  Form->>Web: createAssignment(task, recipient, requiresAcceptance)
+  Web->>API: POST /api/assignments with JWT
+  API->>Logic: create(senderId, dto)
+  Logic->>DB: Transaction inserts task, assignment, notification, and email outbox
+  DB-->>Logic: Commit assignment with PENDING or ACTIVE status
+  Logic->>Queue: Publish emailDeliveryId
+  Logic-->>Sender: HTTP 201 assignment response
+  Queue->>Mail: Deliver email job
+  Mail->>DB: Claim outbox row and load SMTP message
+  Mail-->>Recipient: Send assignment email through configured SMTP
+  Recipient->>Web: Open Incoming Assignments
+  Web->>API: GET /api/assignments/incoming with recipient JWT
+  API->>Logic: incoming(recipientId)
+  Logic->>DB: Select assignments addressed to recipient
+  DB-->>Recipient: Task, sender, status, priority, and due date
+  opt Assignment requires acceptance
+    Recipient->>Web: Accept or reject
+    Web->>API: PATCH /api/assignments/:id/respond
+    API->>Logic: respond(recipientId, decision)
+    Logic->>DB: Transaction updates status and inserts sender notification and email outbox
+    Logic->>Queue: Publish response email job
+  end
+  Recipient->>Web: Mark task complete from My Tasks
+  Web->>Tasks: PATCH /api/tasks/:id with status DONE
+  Tasks->>DB: Transaction updates task, completes active assignment, writes completion notification and email outbox
+  Tasks->>Queue: Publish completion email job
+  Queue->>Mail: Deliver queued lifecycle emails
+```
+
 ## Create task: browser to PostgreSQL and back
 
 ```mermaid

@@ -14,6 +14,8 @@ flowchart TD
   Dash --> Prefs[Preferences feature]
   Dash --> Profile[Profile feature]
   Dash --> Stats[Dashboard summary component]
+  Dash --> Assignments[Assignments feature]
+  Dash --> Notifications[Notifications feature]
   Auth --> AuthService[authService]
   Tasks --> TaskService[taskService]
   Prefs --> PrefService[preferencesService]
@@ -24,6 +26,10 @@ flowchart TD
   PrefService --> Client
   UserService --> Client
   DashboardService --> Client
+  Assignments --> AssignmentService[assignmentService]
+  Notifications --> NotificationService[notificationService]
+  AssignmentService --> Client
+  NotificationService --> Client
 ```
 
 - `main.jsx` mounts React and wraps the app in `AuthProvider`.
@@ -46,6 +52,8 @@ flowchart TD
   Root --> Prefs[PreferencesModule]
   Root --> Tasks[TasksModule]
   Root --> Dashboard[DashboardModule]
+  Root --> Assignments[AssignmentsModule]
+  Root --> Notifications[NotificationsModule]
   Root --> Prisma[Global PrismaModule]
   Auth --> Jwt[JwtModule and JwtStrategy]
   Users --> Guard[JwtAuthGuard]
@@ -57,6 +65,13 @@ flowchart TD
   Prefs --> Prisma
   Tasks --> Prisma
   Dashboard --> Prisma
+  Assignments --> Notifications
+  Assignments --> Prisma
+  Notifications --> Prisma
+  Notifications --> Queue[Vercel Queue]
+  Queue --> EmailWorker[Private SMTP consumer]
+  EmailWorker --> Prisma
+  EmailWorker --> SMTP[SMTP server]
   Health --> Prisma
   Prisma --> DB[(PostgreSQL)]
 ```
@@ -67,6 +82,8 @@ flowchart TD
 - `JwtAuthGuard` and `JwtStrategy` protect user-scoped feature routes and supply the authenticated user identity.
 - `PrismaModule` is global, so feature services can inject `PrismaService` without importing the module individually.
 - `PrismaService` creates a Prisma client using the PostgreSQL adapter and `DATABASE_URL`.
+- Assignments preserve the task creator in `Task.userId`; each assignment attempt is a separate `TaskAssignment` history row. Reassignment cancels the prior open row and inserts another row in a transaction.
+- Assignment notifications and queued email-delivery records are written alongside lifecycle changes. The Vercel Queue consumer sends SMTP mail outside the HTTP controller.
 
 ## Boundaries and contracts
 

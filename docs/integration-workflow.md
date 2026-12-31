@@ -10,6 +10,10 @@
 
 2. Copy `apps/api/.env.example` to `apps/api/.env` and set a reachable PostgreSQL `DATABASE_URL` and a non-empty `JWT_SECRET`. Keep `.env` private. `PORT` defaults to `3000`; `WEB_ORIGIN` defaults to `http://localhost:5173`.
 
+   For email notifications, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`, and, when required by the server, `SMTP_USER` and `SMTP_PASSWORD`. Vercel Queue credentials are supplied by a linked Vercel project; no queue secret belongs in `.env`.
+
+   For email notifications, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`, and, when required by the server, `SMTP_USER` and `SMTP_PASSWORD`. Vercel Queue credentials are supplied by a linked Vercel project; no queue secret belongs in `.env`.
+
 3. Generate the Prisma client and apply migrations from the repository root:
 
    ```sh
@@ -58,6 +62,27 @@ curl http://localhost:3000/api/tasks \
 ```
 
 The frontend does this automatically in `apps/web/src/lib/api.js`. Feature services pass paths such as `/tasks`; they do not add `/api` themselves.
+
+## Assign tasks to another user
+
+Search registered users with `GET /api/users/search?q=ad` (at least two characters). Create a task and assign it in one request:
+
+```json
+{
+  "title": "Review the project report",
+  "description": "Check the figures and leave comments.",
+  "priority": "HIGH",
+  "dueDate": "2027-01-15T00:00:00.000Z",
+  "assignedToId": "<recipient-user-uuid>",
+  "requiresAcceptance": true
+}
+```
+
+Omitting `requiresAcceptance` starts the assignment as `ACTIVE`; setting it to `true` starts it as `PENDING`. Recipients accept or reject at `PATCH /api/assignments/:id/respond`. The creator can cancel or reassign a pending or active assignment. Reassignment keeps the prior assignment row and creates a new row for the new recipient.
+
+`GET /api/assignments/incoming` lists received assignment history; `GET /api/assignments/outgoing` lists assignments created by the current user. Active assignees can update task status from My Tasks but cannot edit the task's title, description, priority, or due date. Completing a task also marks its active assignment `COMPLETED`.
+
+`GET /api/notifications` lists in-app notifications; `PATCH /api/notifications/:id/read` and `PATCH /api/notifications/read-all` mark them as read. Email messages are queued through Vercel Queues and sent by the private `taskflow-email` consumer using SMTP. The consumer retries failed sends and records terminal failures in the email delivery row.
 
 ## Create and update tasks
 

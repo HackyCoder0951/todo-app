@@ -12,7 +12,7 @@ This page describes the active frontend and backend source by feature. API respo
 | `apps/web/src/context/AuthContext.jsx`        | Creates the auth context and exports `useAuth()`.                                                     |
 | `apps/web/src/lib/api.js`                     | Adds the configured API base URL, JSON headers, optional bearer token, and shared error handling.     |
 | `apps/web/src/components/FieldError.jsx`      | Displays a field-level validation message.                                                            |
-| `apps/web/src/components/Sidebar.jsx`         | Dashboard navigation for dashboard, task filters, profile, and preferences.                           |
+| `apps/web/src/components/Sidebar.jsx`         | Dashboard navigation for tasks, assignments, notifications, profile, and preferences.                 |
 
 ## Authentication
 
@@ -59,6 +59,52 @@ This page describes the active frontend and backend source by feature. API respo
 | `dto/create-task.dto.ts`   | Validates task creation fields. `title` is required; the other fields are optional.                      |
 | `dto/update-task.dto.ts`   | Validates optional task update fields.                                                                   |
 | `dto/task-response.dto.ts` | Documents task response fields and the delete result.                                                    |
+
+## Assignments
+
+### Frontend: `features/assignments`
+
+| File | Responsibility |
+| --- | --- |
+| `Assignments.jsx` | Renders incoming and outgoing assignment lists, task progress, response actions, and the create-assignment form toggle. |
+| `components/AssignmentForm.jsx` | Collects task details, searches registered users, and selects acceptance behavior. |
+| `hooks/useAssignments.js` | Loads incoming/outgoing assignments and owns create/respond/cancel request state. |
+| `services/assignmentService.js` | Calls user search and assignment lifecycle routes. |
+
+### Backend: `src/assignments`
+
+| File | Responsibility |
+| --- | --- |
+| `assignments.module.ts` | Registers the assignment controller/service and notification module. |
+| `assignments.controller.ts` | Defines protected create, list, detail, respond, reassign, and cancel routes. |
+| `assignments.service.ts` | Creates tasks and assignment history transactionally, enforces sender/recipient permissions, and completes active assignments with tasks. |
+| `dto/create-assignment.dto.ts` | Validates task fields, recipient UUID, priority, date, and acceptance choice. |
+| `dto/respond-assignment.dto.ts` | Validates ACCEPT or REJECT decisions. |
+| `dto/reassign-assignment.dto.ts` | Validates a new recipient and optional acceptance requirement. |
+| `dto/assignment-response.dto.ts` | Documents assignment, user, and task response shapes. |
+
+`UsersController` and `UsersService` also define protected `GET /users/search?q=` for the recipient picker. Existing task routes include active/completed assignments in the assignee's My Tasks view; assignees can update progress only.
+
+## Notifications and email delivery
+
+### Frontend: `features/notifications`
+
+| File | Responsibility |
+| --- | --- |
+| `Notifications.jsx` | Displays notification text, timestamps, unread state, and mark-read actions. |
+| `hooks/useNotifications.js` | Loads notifications and manages read actions. |
+| `services/notificationService.js` | Calls notification list/read routes. |
+
+### Backend: `src/notifications`
+
+| File | Responsibility |
+| --- | --- |
+| `notifications.module.ts` | Registers notifications controller/service and SMTP delivery service. |
+| `notifications.controller.ts` | Defines protected list, mark-one-read, and mark-all-read routes. |
+| `notifications.service.ts` | Creates in-app notifications plus SMTP outbox rows within assignment transactions and publishes delivery IDs to Vercel Queues. |
+| `email-delivery.service.ts` | Claims outbox rows, sends SMTP messages, tracks retries, and records terminal failures. |
+| `dto/notification-response.dto.ts` | Documents the notification response shape. |
+| `apps/api/api/email-queue.ts` | Private Vercel Queue consumer; creates a Nest application context and processes one email delivery. |
 
 ## Dashboard summary
 
