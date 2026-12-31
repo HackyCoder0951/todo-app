@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
+import { AssignmentsModule } from '../assignments/assignments.module';
 
-@Module({ controllers: [TasksController], providers: [TasksService] })
+@Module({ imports: [AssignmentsModule], controllers: [TasksController], providers: [TasksService] })
 export class TasksModule {}

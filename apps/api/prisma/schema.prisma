@@ -19,6 +19,29 @@ enum TaskPriority {
   HIGH
 }
 
+enum AssignmentStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum NotificationKind {
+  ASSIGNMENT_RECEIVED
+  ASSIGNMENT_ACCEPTED
+  ASSIGNMENT_REJECTED
+  ASSIGNMENT_CANCELLED
+  TASK_COMPLETED
+}
+
+enum EmailDeliveryStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   name         String
@@ -26,6 +49,9 @@ model User {
   passwordHash String
 
   tasks        Task[]
+  assignmentsSent     TaskAssignment[] @relation("AssignmentSender")
+  assignmentsReceived TaskAssignment[] @relation("AssignmentRecipient")
+  notifications       Notification[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   
@@ -47,7 +73,68 @@ model Task {
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  assignments TaskAssignment[]
 
   @@index([userId, status])
   @@map("tasks")
+}
+
+model TaskAssignment {
+  id                 String           @id @default(uuid()) @db.Uuid
+  taskId             String           @db.Uuid
+  assignedById       String           @db.Uuid
+  assignedToId       String           @db.Uuid
+  requiresAcceptance Boolean          @default(false)
+  status             AssignmentStatus @default(PENDING)
+  assignedAt         DateTime         @default(now())
+  respondedAt        DateTime?
+
+  task       Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  assignedBy User @relation("AssignmentSender", fields: [assignedById], references: [id], onDelete: Cascade)
+  assignedTo User @relation("AssignmentRecipient", fields: [assignedToId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([assignedToId, status, assignedAt])
+  @@index([assignedById, status, assignedAt])
+  @@index([taskId, assignedAt])
+  @@map("task_assignments")
+}
+
+model Notification {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String           @db.Uuid
+  assignmentId String?          @db.Uuid
+  kind         NotificationKind
+  title        String
+  message      String
+  readAt       DateTime?
+  createdAt    DateTime         @default(now())
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignment TaskAssignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  email      EmailDelivery?
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model EmailDelivery {
+  id             String              @id @default(uuid()) @db.Uuid
+  notificationId String              @unique @db.Uuid
+  recipientEmail String
+  subject        String
+  text           String
+  status         EmailDeliveryStatus @default(QUEUED)
+  attempts       Int                 @default(0)
+  availableAt    DateTime            @default(now())
+  processingAt   DateTime?
+  sentAt         DateTime?
+  lastError      String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([status, availableAt])
+  @@map("email_deliveries")
 }
