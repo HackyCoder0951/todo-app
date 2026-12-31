@@ -10,6 +10,8 @@ import { UsersModule } from './users/users.module';
 import { TasksModule } from './tasks/tasks.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { PreferencesModule } from './preferences/preferences.module';
+import { AssignmentsModule } from './assignments/assignments.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { PreferencesModule } from './preferences/preferences.module';
     TasksModule,
     DashboardModule,
     PreferencesModule,
+    AssignmentsModule,
+    NotificationsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

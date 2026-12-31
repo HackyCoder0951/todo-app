@@ -11,7 +11,20 @@
       "root": "apps/api",
       "framework": "nestjs",
       "devCommand": "npm run start:dev",
-      "buildCommand": "npm run build"
+      "buildCommand": "npm run build",
+      "functions": {
+        "api/email-queue.ts": {
+          "experimentalTriggers": [
+            {
+              "type": "queue/v2beta",
+              "topic": "taskflow-email",
+              "retryAfterSeconds": 30,
+              "maxDeliveries": 8,
+              "maxConcurrency": 5
+            }
+          ]
+        }
+      }
     }
   },
   "rewrites": [
